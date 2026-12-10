@@ -1,0 +1,23 @@
+{
+  "image_size": 128,
+  "batch_size": 32,
+  "seed": 42,
+  "epochs": 8,
+  "autoencoder_epochs": 8,
+  "patience": 3,
+  "learning_rate": 0.001,
+  "sgd_learning_rate": 0.001,
+  "augment": true,
+  "experiments": ["cnn", "autoencoder", "mobilenet"],
+  "encoder_filters": [32, 64, 128],
+  "mobile_alpha": 1.0,
+  "verbose": 2,
+  "cnn_variants": [
+    {"name": "baseline", "filters": [32, 64, 128], "dropout": 0.0, "batch_norm": false, "optimizer": "adam"},
+    {"name": "shallow", "filters": [32, 64], "dropout": 0.0, "batch_norm": false, "optimizer": "adam"},
+    {"name": "wide", "filters": [64, 128, 256], "dropout": 0.0, "batch_norm": false, "optimizer": "adam"},
+    {"name": "dropout", "filters": [32, 64, 128], "dropout": 0.4, "batch_norm": false, "optimizer": "adam"},
+    {"name": "batchnorm", "filters": [32, 64, 128], "dropout": 0.0, "batch_norm": true, "optimizer": "adam"},
+    {"name": "sgd", "filters": [32, 64, 128], "dropout": 0.0, "batch_norm": false, "optimizer": "sgd"}
+  ]
+}

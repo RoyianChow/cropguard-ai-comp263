@@ -1,0 +1,18 @@
+{
+  "image": "examples\\apple_leaf.jpg",
+  "predictions": [
+    {
+      "label": "Apple___healthy",
+      "probability": 0.9986856579780579
+    },
+    {
+      "label": "Tomato___Late_blight",
+      "probability": 0.0005975387757644057
+    },
+    {
+      "label": "Tomato___Early_blight",
+      "probability": 0.0002068572648568079
+    }
+  ],
+  "scope": "Educational classifier for the 21 selected dataset classes; softmax scores are not calibrated confidence or a field diagnosis."
+}

@@ -1,0 +1,107 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\title{CropGuard AI: Leaf Disease Classification with Three Deep Learning Approaches}
+\author{\IEEEauthorblockN{Harsimerdeep Singh, Mohammed Badruddin Saad\\Royian Chowdhury, Syed Hussain}\IEEEauthorblockA{Centennial College\\COMP 263 Group Project}}
+\begin{document}
+\maketitle
+\begin{center}\small\textbf{Measured results populated - team contribution review required}\end{center}
+\begin{abstract}CropGuard AI compares a custom convolutional neural network (CNN), unsupervised convolutional-autoencoder pretraining, and MobileNetV2 transfer learning for 21 leaf-image classes from four crops. The study controls known augmentation families when partitioning the approved Kaggle dataset and uses validation data to select models. The recorded run evaluates five frozen finalists on 3,776 held-out images. The highest observed test macro-F1 is 0.913 for MobileNetV2 transfer. These single-seed, budget-limited measurements do not establish field performance or full model convergence.\end{abstract}
+\section{Introduction}
+The project investigates whether leaf photographs can support recognition of crop/disease categories. Its scope is closed-set image classification for Apple, Grape, Potato and Tomato, including healthy categories. A prediction identifies one of the selected dataset labels; it does not establish a field diagnosis or prescribe treatment.
+
+The research questions are whether custom CNN design changes improve validation performance, whether label-free reconstruction pretraining helps an otherwise matched classifier, and how an ImageNet-initialized MobileNetV2 transfer pipeline compares with training its architecture from scratch. MobileNetV2 is an established efficient architecture using inverted residuals and linear bottlenecks [3], rather than a claim to the current best plant-disease system.
+
+\section{Dataset and Partitioning}
+The approved source is the New Plant Diseases Dataset on Kaggle [1], an offline-augmented derivative of PlantVillage [2], [5]. The complete source has 38 classes; this project retains 21 categories across the four selected crops. An archive-directory audit found 48,799 selected images in one copy and two repeated dataset roots. The organizer collapses matching archive copies before preparation.
+
+The source audit identified 24,638 original-image UUID families; 5,075 occur in both supplied train and validation directories. The project therefore combines those directories and partitions whole UUID families anew, targeting 70\% training, 15\% validation and 15\% test. Exact decoded-RGB duplicates are also merged. The separate 33-image demonstration folder is excluded from quantitative evaluation.
+
+The saved preparation audit retains 25,200 images after removing 26 exact duplicates and applying the recorded whole-group sampling policy (cap per class: 1200). Actual counts are 17,640 training, 3,784 validation and 3,776 test images. The preparation seed is 42; all experiments use this shared manifest.
+
+UUIDs identify source photographs, not physical leaves. Separate photographs of one leaf may retain distinct UUIDs. Original physical-leaf metadata are incomplete or ambiguous for part of this derivative; physical-leaf independence is therefore not established. This limitation remains after known augmentation-family separation.
+
+\section{Methodology}
+All models accept RGB images resized to 128 by 128 pixels. CNN and autoencoder inputs are scaled to [0,1]; MobileNetV2 uses [-1,1], consistent with its documented preprocessing [4]. When enabled, online augmentation applies only to training images. Labels and normalization are shared within each comparison.
+
+A. Supervised learning. The custom CNN uses 3 by 3 convolutions, ReLU activations and max pooling, followed by global average pooling, a 128-unit dense head and a 21-class softmax. The ablation plan changes depth, filter widths, dropout, batch normalization and optimizer while preserving the split. The CNN finalist is selected by highest validation macro-F1, with cross-entropy and then model name resolving ties. Checkpoints within a run are selected by validation loss.
+
+Configured CNN variants are baseline: filters [32, 64, 128], adam; shallow: filters [32, 64], adam; wide: filters [64, 128, 256], adam; dropout: filters [32, 64, 128], adam, dropout 0.4; batchnorm: filters [32, 64, 128], adam, batch normalization; sgd: filters [32, 64, 128], sgd. Omitted dropout and batch normalization are disabled.
+
+B. Unsupervised learning. A convolutional autoencoder with encoder widths [32, 64, 128] reconstructs training images without class labels. Its upsampling decoder predicts normalized RGB pixels using mean-squared reconstruction error. The pretrained encoder is transferred to a classifier and compared with the same encoder architecture initialized randomly; both downstream encoders remain trainable. Autoencoder pretraining time is included in that pipeline's total training time.
+
+C. Established architecture. Both MobileNetV2 variants use width multiplier 1.0, the same head and input scaling. The ImageNet version freezes the base and trains the new head; the scratch version initializes the base randomly and trains every layer. Thus initialization and trainability both change: the measured difference is a pipeline comparison, not a causal estimate of pretrained weights alone [3], [4].
+
+D. Training protocol. The recorded configuration uses seed 42, batch size 32, at most 8 classifier epochs and 8 reconstruction epochs, with early-stopping patience 3. Adam learning rate is 0.001; the SGD comparison uses 0.001 with momentum 0.9. SGD may converge more slowly under this shared short budget, so a validation difference does not establish general optimizer superiority. This is a budget-limited single-seed experiment, not evidence that all architectures reached convergence.
+
+Accuracy is the fraction of correct predictions. Macro precision, recall and F1 average the corresponding per-class measures with equal class weight; undefined class ratios are assigned zero. Validation controls selection; the five finalists are frozen before final test evaluation. Full per-class metrics, confusion matrices, histories, prediction files and timing logs are retained under results.
+
+The recorded environment uses Python 3.11.13 and TensorFlow 2.20.0; available device types: CPU, GPU. GPU: NVIDIA GeForce RTX 2070. Timing comparisons apply to this recorded environment.
+
+\section{Results and Analysis}
+Among the five recorded finalists, MobileNetV2 transfer has the highest test macro-F1 (0.913), with accuracy 0.913. This is a descriptive comparison on the held-out partition; no significance claim is supported by this single run.
+
+Autoencoder pretraining changes test macro-F1 by +0.066 relative to the matched random encoder. The frozen ImageNet MobileNetV2 pipeline changes macro-F1 by +0.908 relative to full scratch training. These observed differences include the specified training budget and, for MobileNetV2, the difference in trainable layers.
+
+Scratch MobileNetV2 ran 4 of at most 8 epochs and selected epoch 1 by lowest validation loss. Its result reflects the shared short budget and early-stopping rule as well as random initialization and full-base training. It does not establish general inferiority of this architecture or scratch learning.
+
+Its saved test confusion matrix assigns all 3,776 images to Tomato: Early blight. This single-class prediction collapse explains the weak observed accuracy and macro-F1 in this run.
+
+The autoencoder checkpoint has validation reconstruction MSE 0.00117 on normalized RGB images. Reconstruction error measures a different objective from disease classification; the matched-encoder macro-F1 comparison is the evidence for downstream usefulness.
+
+The largest off-diagonal confusion counts for MobileNetV2 transfer are Tomato: Early\_blight predicted as Tomato: Bacterial\_spot (22); Tomato: Late\_blight predicted as Tomato: Early\_blight (16). Counts reflect this test partition and should be interpreted alongside per-class support.
+
+The largest recorded CNN validation macro-F1 is 0.851, from CNN wide. The full ablation log is retained to show unsuccessful as well as successful changes.
+
+\begin{table}[ht]\centering\footnotesize
+\caption{Held-out test metrics for frozen finalists. P/R/F1 are macro averages; time is total training seconds, including AE pretraining where applicable.}
+\begin{tabularx}{\columnwidth}{@{}Xrrrrr@{}}
+\toprule
+Model & Acc. & P & R & F1 & Time(s) \\\midrule
+CNN wide & 0.864 & 0.873 & 0.865 & 0.863 & 122.0 \\
+AE-pretrained encoder & 0.847 & 0.855 & 0.848 & 0.847 & 310.3 \\
+Random encoder & 0.785 & 0.787 & 0.785 & 0.781 & 90.7 \\
+MobileNetV2 transfer & 0.913 & 0.914 & 0.913 & 0.913 & 126.8 \\
+MobileNetV2 scratch & 0.048 & 0.002 & 0.048 & 0.004 & 364.7 \\
+\bottomrule\end{tabularx}
+\end{table}
+\begin{table}[ht]\centering\footnotesize
+\caption{Custom-CNN validation ablations. These scores support selection and are not test-set results.}
+\begin{tabularx}{\columnwidth}{@{}Xrr@{}}
+\toprule
+Variant & Val. accuracy & Val. macro-F1 \\\midrule
+CNN baseline & 0.825 & 0.827 \\
+CNN shallow & 0.731 & 0.729 \\
+CNN wide & 0.851 & 0.851 \\
+CNN dropout & 0.805 & 0.803 \\
+CNN batchnorm & 0.788 & 0.781 \\
+CNN sgd & 0.220 & 0.173 \\
+\bottomrule\end{tabularx}
+\end{table}
+\begin{figure}[ht]\centering
+\includegraphics[width=\columnwidth]{figures/cnn_learning_curves.pdf}
+\caption{Complete training and validation learning curves for CNN wide, selected by validation macro-F1. The dashed line marks its lowest-validation-loss checkpoint (epoch 8). Training accuracy uses online augmentation; validation does not. Curves describe the recorded budget and do not prove convergence.}
+\end{figure}
+\section{Limitations and Next Steps}
+The evaluation is limited to the selected, sampled Kaggle derivative. Known UUID-family separation reduces augmentation leakage but does not prove physical-leaf independence. Controlled acquisition backgrounds may provide shortcuts, and there is no independent field-image evaluation. The model should not be presented as a validated crop diagnosis product.
+
+One seed and a short epoch budget do not quantify run-to-run variance, statistical significance or convergence. Unequal frozen/trainable parameter counts and different pretraining costs affect the comparisons. Follow-up work should validate physical-leaf groups, repeat several seeds, allocate longer budgets where learning curves justify them, and test independently acquired field images before drawing deployment conclusions.
+
+\section{Contribution}
+The submitted proposal assigns the following responsibilities. These are assignments, not verified claims that each person completed the work; the team must confirm actual contributions before submission.
+
+Harsimerdeep Singh: primary dataset preparation, preprocessing, custom CNN, final integration and testing; secondary MobileNet/transfer work. Royian Chowdhury: primary MobileNet/transfer learning; secondary dataset preparation, preprocessing and custom CNN. Syed Hussain: primary autoencoder; secondary evaluation/comparison, final integration and testing. Mohammed Badruddin Saad: primary evaluation/comparison; secondary autoencoder. All four members are assigned the report and presentation.
+
+\begin{thebibliography}{6}
+\bibitem{ref1}Samir Bhattarai, New Plant Diseases Dataset, Kaggle, version 2, 2018. Available: \url{https://www.kaggle.com/datasets/vipoooool/new-plant-diseases-dataset}.
+\bibitem{ref2}S. P. Mohanty, D. P. Hughes, and M. Salathe, Using Deep Learning for Image-Based Plant Disease Detection, Frontiers in Plant Science, vol. 7, 2016. Available: \url{https://doi.org/10.3389/fpls.2016.01419}.
+\bibitem{ref3}M. Sandler et al., MobileNetV2: Inverted Residuals and Linear Bottlenecks, CVPR, pp. 4510-4520, 2018. Available: \url{https://arxiv.org/abs/1801.04381}.
+\bibitem{ref4}Keras, MobileNetV2 API and preprocessing documentation. Available: \url{https://keras.io/api/applications/mobilenet/mobilenet_models/}.
+\bibitem{ref5}PlantVillage, Original images and physical-leaf grouping metadata. Available: \url{https://github.com/spMohanty/PlantVillage-Dataset}.
+\bibitem{ref6}IEEE, Conference manuscript templates. Available: \url{https://www.ieee.org/conferences/publishing/templates.html}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,18 @@
+{
+  "image": "examples\\apple_leaf.jpg",
+  "predictions": [
+    {
+      "label": "Apple___healthy",
+      "probability": 0.9997195601463318
+    },
+    {
+      "label": "Apple___Apple_scab",
+      "probability": 0.0001624666911084205
+    },
+    {
+      "label": "Grape___healthy",
+      "probability": 8.656497084302828e-05
+    }
+  ],
+  "scope": "Educational classifier for the 21 selected dataset classes; softmax scores are not calibrated confidence or a field diagnosis."
+}

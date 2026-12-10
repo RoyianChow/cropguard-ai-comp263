@@ -1,0 +1,38 @@
+CROPGUARD AI - COMP 263, GROUP 2
+
+1. Read the report
+   docs/report/analysis_report.pdf
+   The editable IEEEtran source is beside the PDF. The report's contribution
+   section records the proposal's assigned roles; each member must confirm
+   their actual work before submission.
+
+2. Open and rehearse the presentation
+   docs/presentation_link.txt contains the editable slide link.
+   docs/presentation_outline.txt contains the four-speaker rehearsal script.
+   Allow at most 10 minutes speaking, followed by 5 minutes for questions.
+
+3. Run a saved-model demonstration
+   Install requirements.txt in a Python environment, then run from this folder:
+
+   python run.py predict --model results/full/cnn_wide/best.keras --image examples/apple_leaf.jpg --classes data/prepared/classes.json
+
+   This Apple healthy image comes from the validation partition. Its source
+   is recorded in examples/source.json. The example demonstrates inference;
+   it is not a new test or evidence of field reliability.
+
+4. Inspect the experiment evidence
+   results/full/test_comparison.csv compares the five fixed finalists.
+   results/full/validation_comparison.csv records model-selection evidence.
+   Each model folder contains its checkpoint, class order, history, metrics,
+   plots and timing. Dataset membership and audit files are in data/prepared.
+   README.md explains setup, training, rebasing image paths and reproduction.
+
+5. Review as a group before submitting
+   Confirm actual member contributions and the exact presentation slot.
+   The final project and peer evaluation are due December 17, 2026,
+   at 11:59 p.m. EST, as verified in Luminate on December 6.
+   The project ZIP contains source, README, report and measured evidence.
+   Presentation delivery and peer evaluation are separate course tasks.
+
+The complete public image dataset is downloaded separately using the README.
+No course submission or group message was sent while preparing this package.

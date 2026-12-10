@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+data/
+*.zip
+results/*
+!results/README.txt
+*.keras
+.env
+.env.*
+!.env.example
+*.log
+docs/report/*_preview.pdf
+docs/report/report_build.json
+docs/report/analysis_report_content.json
+docs/report/latex_compile.txt
+

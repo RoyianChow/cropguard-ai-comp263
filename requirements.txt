@@ -1,0 +1,9 @@
+tensorflow==2.20.0
+keras==3.11.2
+numpy>=1.26,<3
+Pillow>=10,<14
+matplotlib>=3.8,<4
+kagglehub>=0.3,<1
+reportlab>=4,<5
+pypdf>=5,<7
+

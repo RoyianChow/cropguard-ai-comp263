@@ -1,0 +1,140 @@
+CropGuard AI dataset provenance and split notes
+Verified December 6, 2026 (America/New_York)
+
+APPROVED SOURCE
+Kaggle: https://www.kaggle.com/datasets/vipoooool/new-plant-diseases-dataset
+Public metadata: https://www.kaggle.com/api/v1/datasets/view/vipoooool/new-plant-diseases-dataset
+Public file listing: https://www.kaggle.com/api/v1/datasets/list/vipoooool/new-plant-diseases-dataset
+Public download: https://www.kaggle.com/api/v1/datasets/download/vipoooool/new-plant-diseases-dataset
+
+The publisher identifies this as an offline-augmented derivative of PlantVillage,
+with about 87,000 RGB images in 38 classes, an 80/20 train/validation division,
+and a separate 33-image demonstration test folder. The current metadata reports
+version 2, last updated November 18, 2018, and totalBytes=1,427,450,023. That
+metadata number is NOT the size of the downloadable ZIP. The license display is
+"Data files - Original Authors"; retain attribution and inspect original terms
+before redistributing the images. The demo test folder is not the project's
+held-out evaluation set.
+
+DOWNLOAD VERIFICATION
+Anonymous HTTP GET with a Range header succeeded. A complete download was not
+needed for this audit: the ZIP tail and central directory were read using HTTP
+byte ranges, without credentials or browser cookies.
+Verified archive size: 2,897,709,187 bytes (about 2.70 GiB).
+Range support: HTTP 206 and Accept-Ranges: bytes.
+ZIP central directory: offset 2,856,687,136, length 41,021,953 bytes.
+Number of archive entries: 175,767.
+Do not save the temporary signed Google Storage redirect URL as a stable source.
+HEAD and guessed version-suffixed endpoints were not reliable; use the exact
+public GET endpoint above. The organizer needs a complete ZIP, not a partial file.
+
+ARCHIVE AUDIT: REPRODUCIBLE FINDINGS, NOT PUBLISHER CLAIMS
+Two roots each contain 87,867 image entries:
+  New Plant Diseases Dataset(Augmented)/
+  new plant diseases dataset(augmented)/
+Both contain the nested New Plant Diseases Dataset(Augmented)/train and /valid.
+Corresponding selected-crop entries have matching names and CRCs. The organizer
+collapses these repeated archive copies rather than doubling the dataset. A
+third root, test/, has 33 images and is excluded.
+
+The approved four crops yield 21 class folders and 48,799 images in ONE copy
+before exact-pixel deduplication or whole-group subsampling. This is larger than
+the proposal's approximate 25,000-30,000 target. A cap of 1,200 images per class,
+applied to complete source groups during the prepare step, gives at most 25,200
+images; record the actual retained counts from the preparation audit.
+
+Every selected image basename matches a leading original-image UUID followed
+by three underscores. There are 24,638 distinct UUID families and no observed
+UUID shared across selected class labels. Augmentation suffixes preserve this
+UUID, for example the original and _90deg, _270deg, or _new30degFlipLR variants.
+Exactly 5,075 UUID families appear in BOTH the supplied train and valid trees.
+Consequently, the supplied split does not separate augmentation families.
+
+Combine train and valid first, collapse duplicate archive copies, and create a
+fresh approximately 70/15/15 split by source UUID family. Use the same manifest
+for every experiment. Perform further augmentation on training examples only.
+Keep unsupervised pretraining restricted to the training split. Validation guides
+selection; evaluate the held-out test partition only after model choices freeze.
+
+EXACT CLASS FOLDER NAMES AND COUNTS (ONE ARCHIVE COPY, TRAIN + VALID)
+Apple___Apple_scab                                      2520
+Apple___Black_rot                                       2484
+Apple___Cedar_apple_rust                                 2200
+Apple___healthy                                         2510
+Grape___Black_rot                                       2360
+Grape___Esca_(Black_Measles)                             2400
+Grape___Leaf_blight_(Isariopsis_Leaf_Spot)                2152
+Grape___healthy                                         2115
+Potato___Early_blight                                   2424
+Potato___Late_blight                                    2424
+Potato___healthy                                        2280
+Tomato___Bacterial_spot                                 2127
+Tomato___Early_blight                                   2400
+Tomato___Late_blight                                    2314
+Tomato___Leaf_Mold                                      2352
+Tomato___Septoria_leaf_spot                             2181
+Tomato___Spider_mites Two-spotted_spider_mite             2176
+Tomato___Target_Spot                                    2284
+Tomato___Tomato_Yellow_Leaf_Curl_Virus                    2451
+Tomato___Tomato_mosaic_virus                             2238
+Tomato___healthy                                        2407
+TOTAL                                                 48799
+
+PLANTVILLAGE LINEAGE AND REMAINING LEAKAGE LIMITATION
+Original repository: https://github.com/spMohanty/PlantVillage-Dataset
+Original class folders: https://api.github.com/repos/spMohanty/PlantVillage-Dataset/contents/raw/color
+Physical-leaf metadata: https://github.com/spMohanty/PlantVillage-Dataset/tree/master/leaf_grouping
+Mapping: https://raw.githubusercontent.com/spMohanty/PlantVillage-Dataset/master/leaf_grouping/leaf-map.json
+Mapping construction: https://raw.githubusercontent.com/spMohanty/PlantVillage-Dataset/master/leaf_grouping/aggregate_map.py
+Paper: https://doi.org/10.3389/fpls.2016.01419
+
+The original repository describes 54,306 images spanning 14 crops and 26 diseases.
+Its 21 corresponding crop/class folder names agree with the selected Kaggle
+classes. It provides physical-leaf grouping metadata because several original
+photographs can depict the same leaf. Its current recommended distribution uses
+leaf-aware partitions. This original distribution is provenance information, not
+a replacement for the approved Kaggle dataset.
+
+UUID grouping establishes original-image/augmentation-family separation, NOT
+physical-leaf independence. Exact duplicate checks also do not establish this.
+The original leaf-map has 40,328 filename keys. An exploratory normalized-stem
+match found possible map entries for 18,883 of the selected 24,638 UUIDs; 1,384
+of those matched UUIDs map to multiple leaf identifiers. That heuristic has not
+been validated sufficiently for an automatic physical-leaf split and is NOT
+used by the organizer. Unmapped images must not be described as independent
+leaves. A defensible stronger follow-up would validate that mapping and merge
+all connected image/leaf identities before splitting, or explicitly restrict
+evaluation to a verified mapped subset. Report this residual limitation along
+with the controlled-background-to-field generalization limitation.
+
+ORGANIZER AND RECOVERY WORKFLOW
+The script scripts/organize_kaggle.py accepts the complete ZIP or an extracted
+dataset directory. It copies only the approved 21 classes into one class-folder
+root. It does not subsample. It refuses unknown selected-crop labels, filenames
+without a verified UUID pattern, cross-label UUIDs, conflicting duplicate paths,
+and differing existing output images. It validates extracted sizes and CRCs.
+
+Example from the project folder:
+  python scripts/organize_kaggle.py --source "C:/Users/royia/AppData/Local/Temp/comp263_data/new-plant-diseases-dataset.zip" --output "C:/Users/royia/AppData/Local/Temp/comp263_data/leaf21"
+
+Metadata-only inspection, without extracting images:
+  python scripts/organize_kaggle.py --source "C:/Users/royia/AppData/Local/Temp/comp263_data/new-plant-diseases-dataset.zip" --metadata-only
+
+Output files:
+  <class>/<original basename>  selected image files
+  source_groups.csv           root-relative path,group_id for project prepare
+  source_audit.csv            every selected source entry, original split,
+                             selected/duplicate status, CRC, and UUID
+  organization_summary.json   counts, source path, split leakage audit, limitations
+
+Use configs/classes.json for the exact class order and source_groups.csv for
+group-aware preparation. No member has been credited with experiments or results
+merely because this acquisition code exists. Actual model scores must come from
+completed runs and saved logs.
+
+VALIDATION PERFORMED
+Compiled organizer successfully. Ran its metadata planning against all 175,767
+archive names and CRCs; reproduced the 48,799 images, 24,638 UUID families,
+48,799 duplicate selected entries collapsed, and 5,075 original split crossings.
+Confirmed strict rejection of an unknown filename and a cross-label UUID.
+No image extraction or model training was performed by this metadata audit.

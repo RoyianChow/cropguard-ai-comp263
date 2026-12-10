@@ -1,0 +1,27 @@
+CropGuard AI reproducible GPU runtime
+
+Official image: tensorflow/tensorflow:2.20.0-gpu
+Observed image digest: sha256:ef97f51a830268acdffe8829a348c6d283702df7f30b117d3ed2e72129c28946
+
+The downloaded image exposed CUDA libraries but contained cuDNN 8.9.6. Its
+TensorFlow wheel was built against cuDNN 9 and initially registered no GPU.
+No completed CPU training result was included in the study.
+
+The container helper installs these official NVIDIA PyPI wheels:
+  nvidia-cudnn-cu12==9.3.0.75
+  nvidia-cublas-cu12==12.5.3.2
+
+Before a NEW Python process starts it prepends the packages' nvidia/cudnn/lib
+and nvidia/cublas/lib directories to LD_LIBRARY_PATH. Never alias cuDNN8 as9.
+TF_FORCE_GPU_ALLOW_GROWTH=true avoids reserving all GPU memory at startup.
+The standalone scripts/check_gpu.py exercises a real GPU convolution and its
+gradient. Device enumeration alone does not verify cuDNN execution.
+
+The model runner records TensorFlow/Python versions, GPU details, configuration,
+seed, data fingerprint, code fingerprint and per-run wall-clock timings.
+results/full/environment-lock.txt records the completed run's exact packages.
+
+Primary compatibility references:
+https://raw.githubusercontent.com/tensorflow/tensorflow/v2.20.0/tensorflow/tools/pip_package/setup.py.tpl
+https://docs.nvidia.com/deeplearning/cudnn/backend/v9.3.0/reference/support-matrix.html
+https://www.tensorflow.org/install/pip

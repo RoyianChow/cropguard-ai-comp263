@@ -1,0 +1,216 @@
+CROPGUARD AI
+COMP 263 final presentation rehearsal script
+Native deck: https://chatgpt.com/space/page_e41fdd6c08488191a97124d9dbef9f99
+
+SPEAKING PLAN
+Eight slides. Aim for 9 minutes 30 seconds, leaving a 30-second buffer.
+The separate 5-minute Q&A starts after the presentation.
+The speaker assignments below follow the proposed work areas. They do not
+certify who completed particular implementation or analysis tasks. Each member
+should confirm their actual contribution for the final contribution record.
+
+SLIDE 1. CROPGUARD AI
+0:00-0:30, Harsimerdeep Singh
+
+Our project asks how different deep-learning approaches classify plant leaf
+images. CropGuard AI predicts one of 21 crop-and-condition categories, including
+healthy leaves. We compare a custom CNN, an encoder pretrained without disease
+labels, and MobileNetV2 with and without ImageNet weights. All approaches use
+the same prepared images and evaluation split, so we can compare their results
+within one controlled study.
+
+SLIDE 2. 21 CLASSES ACROSS FOUR CROPS
+0:30-1:30, Harsimerdeep Singh
+
+The source is the New Plant Diseases Dataset on Kaggle. Our selected scope
+contains four apple categories, four grape categories, three potato categories
+and ten tomato categories. We retained 25,200 images, exactly 1,200 per
+category. The fixed split contains 17,640 training images, 3,784 validation
+images and 3,776 test images. Inputs are 128 by 128 RGB pixels.
+
+The data already contains augmented versions of original images. Some original
+image families crossed the publisher's train and validation folders. We combined
+those folders, removed 26 exact pixel duplicates, and kept each original-image
+UUID family in one new partition. Further online augmentation uses training
+images only. This prevents those augmented siblings from crossing our split,
+although different original photographs may still show the same physical leaf.
+
+SLIDE 3. EXPERIMENT 1: A CUSTOM CNN
+1:30-2:30, Harsimerdeep Singh
+
+The baseline CNN uses convolution blocks with 32, 64 and 128 filters. Each block
+extracts spatial patterns, applies a ReLU activation and reduces spatial size
+through pooling. A global pooling layer and classification head predict the
+21 categories. We varied depth, filter counts, dropout, batch normalization and
+the optimizer, changing each stated factor relative to the baseline.
+
+Validation loss chose the checkpoint within each run. Validation macro-F1 chose
+the CNN finalist, which was the wide variant. Its validation macro-F1 was
+85.1%. We kept the test set out of this selection.
+The experiments used seed 42, a maximum of 8 supervised epochs and early
+stopping with patience 3. This compares performance under our recorded budget.
+
+SLIDE 4. EXPERIMENT 2: LEARN FEATURES THROUGH RECONSTRUCTION
+2:30-4:20, Syed Hussain
+
+The autoencoder learns without disease labels. Its encoder compresses each
+training image into feature maps, and its decoder tries to reconstruct the
+original image. Minimizing reconstruction error encourages the encoder to retain
+visual information. Validation reconstruction loss selects the checkpoint.
+The selected autoencoder's validation mean squared error was
+0.00117 on pixel values scaled to zero through one.
+
+We transferred that encoder into a classifier and fine-tuned it using the
+disease labels. To test whether pretraining helped, the control used the same
+classifier architecture and matched head initialization, but its encoder started
+with random weights. Both classifiers trained their entire encoders with the
+same downstream settings and data.
+
+The pretrained version reached 84.7% test macro-F1, compared with
+78.1% for the random encoder. That is 6.6 percentage points
+higher. The corresponding total fit times were 5.2 and 1.5 minutes.
+For the pretrained route, this includes the autoencoder's training cost.
+Reconstruction quality by itself is not evidence of stronger classification.
+The downstream comparison is the test that answers our pretraining question.
+
+SLIDE 5. EXPERIMENT 3: MOBILENETV2 TRANSFER VERSUS SCRATCH
+4:20-6:20, Royian Chowdhury
+
+MobileNetV2 is the established architecture we selected. Its inverted residual
+blocks use depthwise convolutions to extract features efficiently. For ImageNet
+transfer, we loaded pretrained weights, removed the original classification
+head and added our own 21-class head. We froze the base, so only the new head
+learned. The frozen base also kept its batch-normalization state in inference mode.
+
+The scratch version used the same MobileNetV2 architecture with random weights.
+We trained both its base and classification head. Both versions used the same
+input scaling to minus one through one, the same head structure and the same
+training, validation and test partitions.
+
+ImageNet transfer reached 91.3% macro-F1 and 91.3%
+accuracy. Scratch training reached 0.4% macro-F1 and
+4.8% accuracy. Transfer was 90.8 percentage points
+higher in macro-F1. Total fit times were 2.1 minutes for transfer
+and 6.1 minutes for scratch.
+
+This compares two training strategies, because initialization and trainability
+both differ. Our measured time excludes the historical cost of ImageNet
+pretraining. Scratch training stopped after 4 epochs and selected epoch
+1. That checkpoint predicted Tomato: Early blight for every test image.
+It failed to learn a useful classifier under this procedure. It did not establish
+convergence or general inferiority of the MobileNetV2 architecture.
+
+SLIDE 6. FIVE FINALISTS ON THE SAME HELD-OUT TEST SET
+6:20-7:40, Mohammed Badruddin Saad
+
+These are the five frozen finalists evaluated on the same 3,776 test images.
+Macro-F1 averages class F1 scores equally, while accuracy counts the overall
+fraction of correct predictions. The selected CNN represents the supervised
+architecture study. Both encoder classifiers and both MobileNetV2 strategies
+remain in the comparison because their paired differences answer our questions.
+
+The highest observed test macro-F1 came from MobileNetV2 with ImageNet transfer, at
+91.3%. Its accuracy was 91.3%. Autoencoder pretraining
+produced macro-F1 6.6 points higher than the matched random encoder.
+ImageNet transfer scored 90.8 points higher than the scratch procedure.
+These are measured differences from one seed,
+not claims of statistical significance. Fit time includes validation and
+checkpoint saving. The encoder-transfer total additionally includes autoencoder
+pretraining, making that cost visible beside its classification score.
+
+EXACT FIVE-MODEL SPEAKER REFERENCE, NOT AN EXTRA SLIDE
+  MobileNetV2 with ImageNet transfer: accuracy 91.3%, macro-F1 91.3%, total fit time 2.1 minutes.
+  the wide custom CNN: accuracy 86.4%, macro-F1 86.3%, total fit time 2.0 minutes.
+  the pretrained encoder classifier: accuracy 84.7%, macro-F1 84.7%, total fit time 5.2 minutes.
+  the random encoder classifier: accuracy 78.5%, macro-F1 78.1%, total fit time 1.5 minutes.
+  MobileNetV2 trained from scratch: accuracy 4.8%, macro-F1 0.4%, total fit time 6.1 minutes.
+
+SLIDE 7. ERROR ANALYSIS AND THE LIMITS OF THIS STUDY
+7:40-8:55, Mohammed Badruddin Saad
+
+The error table shows the largest off-diagonal cells for the model with the
+highest observed macro-F1. Its most frequent individual confusion was 22 images of Tomato: Early blight predicted as Tomato: Bacterial spot.
+These counts identify where to inspect images more closely. Similar appearance
+or symptoms may be possible explanations, but the confusion matrix alone cannot
+establish the cause of a mistake.
+
+The strongest data-handling challenge was keeping augmented siblings together.
+UUID-family grouping and exact-duplicate checks address that issue. However,
+UUID groups represent original images, not necessarily unique physical leaves.
+We also used one seed and a short training budget. Controlled backgrounds in
+this dataset differ from field conditions, so our scores do not establish
+performance on farm photographs. The next evaluation should validate physical-
+leaf grouping and use independent field images, with repeated seeds and a
+larger training budget where feasible.
+
+SLIDE 8. WHAT THE COMPARISON TELLS US
+8:55-9:30, Mohammed Badruddin Saad
+
+Under this data split and training budget, MobileNetV2 with ImageNet transfer achieved
+the highest observed macro-F1, 91.3%. The paired experiments show the
+measured effect of our unsupervised-pretraining and ImageNet-transfer procedures.
+Our proposed work areas are data and the custom CNN for Harsimerdeep, the
+autoencoder for Syed, MobileNetV2 transfer for Royian, and evaluation for Mohammed.
+The next study needs stronger independence checks and field validation.
+We welcome questions about those choices and the results.
+
+DISCUSSION QUESTIONS AND SHORT ANSWER NOTES
+These belong in the separate question period, not the timed presentation.
+
+1. How would evaluation change if several photographs show the same leaf?
+   Group all photographs of that leaf, including their augmentations, before
+   splitting. Otherwise visual overlap could make the test set easier than new
+   leaves. Our UUID grouping handles original-image families, but a validated
+   physical-leaf mapping or a verified independent subset would strengthen it.
+   Do not claim this residual issue has already been eliminated.
+
+2. With the same extra compute budget, should we train from scratch longer,
+   fine-tune the pretrained base, or collect field images?
+   These answer different questions. Our scratch checkpoint collapsed to one
+   predicted class; first inspect optimization and batch-normalization behavior,
+   then allow a longer validation-controlled budget. Careful low-rate fine-tuning can test whether ImageNet
+   features adapt further. Independent field images test the deployment-related
+   generalization gap that additional fitting to the same backgrounds cannot
+   resolve. A useful next step prioritizes the unresolved question and fixes its
+   evaluation protocol before trying the alternatives.
+
+METHOD EXPLANATIONS EACH SPEAKER CAN USE
+Harsimerdeep: A convolution applies a learned small filter across an image to
+  detect spatial patterns. Repeated blocks build more abstract features. The
+  ablations compare specific design choices using validation data.
+Syed: An autoencoder learns to reconstruct its input without disease labels.
+  We reuse its encoder and compare it with an identical random encoder to test
+  whether this representation helps supervised classification.
+Royian: Transfer learning reuses features learned on ImageNet. We freeze the
+  pretrained base and train a new head, then compare with a fully trainable
+  MobileNetV2 that starts from random weights.
+Mohammed: Accuracy measures overall correctness. Precision, recall and F1
+  describe class-level errors. Macro-F1 weights the 21 classes equally. The
+  confusion matrix shows which actual labels receive which predictions.
+
+TECHNICAL BACKUP: GPU RUNTIME
+The official TensorFlow 2.20 GPU Docker image exposed cuDNN 8, while its wheel
+required cuDNN 9. The run used official NVIDIA cuDNN 9.3.0.75 and cuBLAS 12.5.3.2,
+with their library paths set before a new Python process. A real convolution
+and gradient verified GPU execution. Memory growth avoided reserving all device
+memory at initialization. See docs/gpu_runtime.txt and the recorded environment.
+This is a runtime compatibility fix, not a model-accuracy result.
+
+EVIDENCE AND SCOPE
+Dataset: https://www.kaggle.com/datasets/vipoooool/new-plant-diseases-dataset
+PlantVillage study: https://doi.org/10.3389/fpls.2016.01419
+Physical-leaf metadata: https://github.com/spMohanty/PlantVillage-Dataset
+MobileNetV2 paper: https://arxiv.org/abs/1801.04381
+Implementation: https://keras.io/api/applications/mobilenet/mobilenet_models/
+Transfer guide: https://keras.io/guides/transfer_learning/
+Counts and fingerprint: data/prepared/dataset_summary.json
+Final metrics: results/full/test_summary.json and test_comparison.csv
+Validation selection: results/full/finalists.json and validation_comparison.csv
+Model details: each results/full/<model>/training.json and model_summary.txt
+Mistakes: each model's test_confusion_matrix.csv and test_predictions.csv
+
+Scores above come only from the completed real-data evaluation. Synthetic
+software tests are excluded. The test set was not used for hyperparameter
+selection. The maximum budget does not establish convergence for every model.
+Actual fit epochs differ because of early stopping. Final human contribution
+statements still require confirmation from the four members.
