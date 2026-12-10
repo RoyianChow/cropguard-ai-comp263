@@ -14,7 +14,7 @@ from PIL import Image
 from pypdf import PdfReader
 
 from leaf_project.data import prepare_dataset
-from scripts.build_report import load_evidence, make_content, write_pdf, write_tex, add_measured_figure, compile_ieee
+from scripts.build_report import load_evidence, make_content, write_pdf, write_tex, add_measured_figure, compile_ieee, audit_source_key, PROJECT
 
 
 class ReportIntegrationTests(unittest.TestCase):
@@ -73,6 +73,9 @@ class ReportIntegrationTests(unittest.TestCase):
         content["title"] = "SYNTHETIC TEST FIXTURE - " + content["title"]
         text = json.dumps(content)
         self.assertIn("21 training, 21 validation and 21 test", text)
+        self.assertIn("historical ImageNet pretraining", text)
+        self.assertIn("Provisional contribution draft", text)
+        self.assertIn("not verified claims of completed human work", text)
         result_section = next(s for s in content["sections"] if s["title"].startswith("IV."))
         self.assertEqual(len(result_section["tables"][0]["rows"]), 5)
         self.assertEqual(len(result_section["tables"][1]["rows"]), 6)
@@ -83,6 +86,11 @@ class ReportIntegrationTests(unittest.TestCase):
         source = self.root / "synthetic_report.tex"
         write_tex(content, source)
         self.assertIn(r"\documentclass[conference]{IEEEtran}", source.read_text())
+        self.assertLess(source.read_text().index(r"\FloatBarrier"), source.read_text().index(r"\begin{thebibliography}"))
+
+    def test_evidence_paths_are_portable_inside_project(self):
+        self.assertEqual(audit_source_key(PROJECT / "data/prepared/dataset_summary.json"), "data/prepared/dataset_summary.json")
+        self.assertEqual(audit_source_key(self.root / "external.json"), str((self.root / "external.json").resolve()))
 
     def test_fingerprint_mismatches_rejected(self):
         with self.subTest("training/test"):

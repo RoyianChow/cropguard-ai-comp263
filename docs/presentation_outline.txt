@@ -12,12 +12,11 @@ should confirm their actual contribution for the final contribution record.
 SLIDE 1. CROPGUARD AI
 0:00-0:30, Harsimerdeep Singh
 
-Our project asks how different deep-learning approaches classify plant leaf
-images. CropGuard AI predicts one of 21 crop-and-condition categories, including
-healthy leaves. We compare a custom CNN, an encoder pretrained without disease
-labels, and MobileNetV2 with and without ImageNet weights. All approaches use
-the same prepared images and evaluation split, so we can compare their results
-within one controlled study.
+Identifying crop diseases from leaf photos can support early screening.
+CropGuard AI tests that idea by predicting 21 crop-and-condition categories,
+including healthy leaves. We compare a custom CNN, an encoder pretrained without
+disease labels, and MobileNetV2 with and without ImageNet weights. The same data
+split supports comparison; reliability on field photographs remains untested.
 
 SLIDE 2. 21 CLASSES ACROSS FOUR CROPS
 0:30-1:30, Harsimerdeep Singh
@@ -103,7 +102,7 @@ convergence or general inferiority of the MobileNetV2 architecture.
 SLIDE 6. FIVE FINALISTS ON THE SAME HELD-OUT TEST SET
 6:20-7:40, Mohammed Badruddin Saad
 
-These are the five frozen finalists evaluated on the same 3,776 test images.
+These are the five fixed finalist models evaluated on the same 3,776 test images.
 Macro-F1 averages class F1 scores equally, while accuracy counts the overall
 fraction of correct predictions. The selected CNN represents the supervised
 architecture study. Both encoder classifiers and both MobileNetV2 strategies
@@ -139,8 +138,8 @@ UUID-family grouping and exact-duplicate checks address that issue. However,
 UUID groups represent original images, not necessarily unique physical leaves.
 We also used one seed and a short training budget. Controlled backgrounds in
 this dataset differ from field conditions, so our scores do not establish
-performance on farm photographs. The next evaluation should validate physical-
-leaf grouping and use independent field images, with repeated seeds and a
+performance on farm photographs. The next evaluation should validate grouping
+by physical leaf and use independent field images, with repeated seeds and a
 larger training budget where feasible.
 
 SLIDE 8. WHAT THE COMPARISON TELLS US
@@ -173,6 +172,13 @@ These belong in the separate question period, not the timed presentation.
    generalization gap that additional fitting to the same backgrounds cannot
    resolve. A useful next step prioritizes the unresolved question and fixes its
    evaluation protocol before trying the alternatives.
+
+AFTER-TALK CHECKLIST
+Each member must complete the course presentation survey for every other group's
+presentation, excluding this group's own presentation. This is separate from
+any teammate peer-evaluation or contribution form; follow the course's separate
+instructions for each. The proposed roles in this script remain provisional
+until each member confirms the work they actually completed.
 
 METHOD EXPLANATIONS EACH SPEAKER CAN USE
 Harsimerdeep: A convolution applies a learned small filter across an image to

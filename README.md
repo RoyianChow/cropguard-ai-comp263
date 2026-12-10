@@ -4,9 +4,11 @@ Classify leaf images from Apple, Grape, Potato, and Tomato into the 21 categorie
 
 The GitHub repository contains source code, tests, the Colab notebook and project documentation. Downloaded datasets, trained checkpoints and detailed run artifacts are excluded from Git. The full submission ZIP retains those generated model/result artifacts; alternatively, use the reproduction commands below to generate them locally. The recorded results table summarizes the completed study.
 
-The final assignment deadline verified in Luminate on December 6 is **December 17, 2026, 11:59 p.m. EST**. The final report is limited to four pages in IEEE conference format; the presentation is at most ten minutes plus five minutes of questions. This repository prepares the work; submission is a separate action.
+The final assignment deadline rechecked in Luminate on December 10 is **December 17, 2026, 11:59 p.m. EST**. The final report is limited to four pages in IEEE conference format; the presentation is at most ten minutes plus five minutes of questions. This repository prepares the work; submission is a separate action.
 
-The course calendar also lists **Peer Evaluation** for December 17 at 11:59 p.m. EST. All seven available course announcements were checked; they did not give a final-presentation date beyond the earlier proposal session. The PDF specifies week 14, so confirm the group's exact presentation slot with the instructor. The November 20 announcement concerns the proposal, not the final talk.
+The course calendar and Peer Evaluation overview also list **Peer Evaluation** for December 17 at 11:59 p.m. EST. All eight available course announcements were checked on December 10; none gave the final presentation slot. Royian confirmed the presentation is next week (December 14–20); the exact day/time is still to be confirmed. The November 20 announcement concerns the earlier proposal.
+
+The brief separately requires each student to submit a survey report on every other group's presentation. It does not specify the survey form or a separate deadline. Do not assume this is the same task as the calendar's Peer Evaluation item. Use `docs/presentation_survey_template.txt` for observation notes and confirm the instructor's required submission format/location.
 
 ## Recorded results
 
@@ -82,6 +84,8 @@ python run.py rebase --manifest data/prepared/manifest.csv --data-dir "NEW_LEAF2
 
 The tool rechecks image hashes and copies the class map. Point training at the relocated manifest/classes pair. Keep the original preparation and exclusion audits as well.
 
+For the supplied ZIP, `data/prepared/manifest.csv` records Linux paths from the original run. Rebase it before any new training/evaluation on another computer; saved-model prediction does not require rebasing. For example, use `--manifest data/relocated/manifest.csv --classes data/relocated/classes.json --output results/reproduction` with both `train` and `evaluate`.
+
 ## Run the experiments
 
 ```powershell
@@ -110,6 +114,8 @@ docker run --rm --gpus all --name comp263-cropguard -e TF_FORCE_GPU_ALLOW_GROWTH
 ```
 
 Only use this after `prepare` has created `data/prepared/manifest.csv`. GPU memory growth is enabled; another application's GPU use can still cause an out-of-memory error. If the batch size must change, use a new output directory and record the new budget for all models.
+
+For a fresh reproduction, append `--output results/docker_reproduction` after `scripts/container_train.py` (and any `--archive` argument). The helper pins TensorFlow/Keras compatibility and refuses an existing output folder recorded on a different GPU. Preserve the original `results/full` evidence.
 
 To perform extraction and preparation inside Linux as well (faster than writing many small images through a Windows filesystem), mount the ZIP instead and use the archive mode:
 
@@ -147,6 +153,8 @@ python scripts/package_project.py --output "PATH_TO_SUBMISSION_ZIP"
 ```
 
 The report generator refuses incomplete measurements and enforces the four-page limit. Inspect every page after regeneration. Packaging requires the compiled measured report and verifies that its input evidence has not changed. The editable presentation link is in `docs/presentation_link.txt`; `docs/presentation_outline.txt` supplies the rehearsal script. The assignment lists slides as a separate presentation requirement, so the ZIP includes the link and script rather than a slide export.
+
+After visual inspection, record `visual_review_completed: true` and the current PDF's SHA-256 as `reviewed_pdf_sha256` in `docs/report/report_build.json`. The packager rejects an unreviewed or changed PDF, modified evidence, or missing/modified trained checkpoints. Report evidence paths are project-relative so the reviewed package can be relocated. The latest audit and remaining group actions are in `docs/submission_readiness.txt`.
 
 ## Sources
 

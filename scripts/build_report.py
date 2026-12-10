@@ -63,6 +63,15 @@ def model_label(name: str) -> str:
     return LABELS.get(name, "CNN " + name[4:].replace("_", " ") if name.startswith("cnn_") else name)
 
 
+def audit_source_key(path: Path) -> str:
+    """Keep evidence references portable when the source is in this project."""
+    resolved = path.resolve()
+    try:
+        return resolved.relative_to(PROJECT.resolve()).as_posix()
+    except ValueError:
+        return str(resolved)
+
+
 def _validate_metrics(rows: list[dict]) -> None:
     seen = set()
     for row in rows:
@@ -118,7 +127,7 @@ def make_content(evidence: dict) -> dict:
     draft = evidence["draft"]
     sections = []
     add = lambda title, paragraphs, tables=None: sections.append({"title": title, "paragraphs": paragraphs, "tables": tables or []})
-    status_line = "DRAFT - awaiting complete experiments and team review" if draft else "Measured results populated - team contribution review required"
+    status_line = "DRAFT - awaiting complete experiments and team review" if draft else "Measured results - provisional contribution draft"
     abstract = (
         "CropGuard AI compares a custom convolutional neural network (CNN), unsupervised convolutional-autoencoder pretraining, "
         "and MobileNetV2 transfer learning for 21 leaf-image classes from four crops. The study controls known augmentation "
@@ -159,6 +168,7 @@ def make_content(evidence: dict) -> dict:
         f"C. Established architecture. Both MobileNetV2 variants use width multiplier {c.get('mobile_alpha', 1.0)}, the same head and input scaling. The ImageNet version freezes the base and trains the new head; the scratch version initializes the base randomly and trains every layer. Thus initialization and trainability both change: the measured difference is a pipeline comparison, not a causal estimate of pretrained weights alone [3], [4].",
         f"D. Training protocol. The {training_word} configuration uses seed {c.get('seed', 42)}, batch size {c.get('batch_size', 32)}, at most {c.get('epochs', 'pending')} classifier epochs and {c.get('autoencoder_epochs', 'pending')} reconstruction epochs, with early-stopping patience {c.get('patience', 'pending')}. Adam learning rate is {c.get('learning_rate', 'pending')}; the SGD comparison uses {c.get('sgd_learning_rate', 'pending')} with momentum 0.9. SGD may converge more slowly under this shared short budget, so a validation difference does not establish general optimizer superiority. This is a budget-limited single-seed experiment, not evidence that all architectures reached convergence.",
         "Accuracy is the fraction of correct predictions. Macro precision, recall and F1 average the corresponding per-class measures with equal class weight; undefined class ratios are assigned zero. Validation controls selection; the five finalists are frozen before final test evaluation. Full per-class metrics, confusion matrices, histories, prediction files and timing logs are retained under results.",
+        "Reported times cover each listed classifier's fit, including validation passes and checkpoint writes; the autoencoder-transfer row also includes unsupervised fit. They exclude data preparation, model construction and weight downloads, post-fit analysis, historical ImageNet pretraining, and the other CNN search runs. They are per-pipeline measured fit costs, not total project or lifetime pretraining costs.",
     ]
     if cnn_variants:
         descriptions = []
@@ -183,7 +193,7 @@ def make_content(evidence: dict) -> dict:
     for name in expected:
         row = lookup.get(name, {})
         table_rows.append([model_label(name), *[number(row.get(key)) for key in ("accuracy", "macro_precision", "macro_recall", "macro_f1")], number(row.get("total_training_seconds"), 1)])
-    tables = [{"caption": "Table I. Held-out test metrics for frozen finalists. P/R/F1 are macro averages; time is total training seconds, including AE pretraining where applicable." + (" Pending cells are not measurements." if not evidence["completed"] else ""),
+    tables = [{"caption": "Table I. Held-out test metrics for frozen finalists. P/R/F1 are macro averages; time is measured fit seconds, including AE pretraining where applicable. Timing scope is defined in Section III." + (" Pending cells are not measurements." if not evidence["completed"] else ""),
                "headers": ["Model", "Acc.", "P", "R", "F1", "Time(s)"], "rows": table_rows}]
     result_text = []
     if evidence["completed"]:
@@ -234,7 +244,7 @@ def make_content(evidence: dict) -> dict:
         "One seed and a short epoch budget do not quantify run-to-run variance, statistical significance or convergence. Unequal frozen/trainable parameter counts and different pretraining costs affect the comparisons. Follow-up work should validate physical-leaf groups, repeat several seeds, allocate longer budgets where learning curves justify them, and test independently acquired field images before drawing deployment conclusions.",
     ])
     add("VI. Contribution", [
-        "The submitted proposal assigns the following responsibilities. These are assignments, not verified claims that each person completed the work; the team must confirm actual contributions before submission.",
+        "Provisional contribution draft, based on the submitted proposal's role split: the following responsibilities are not verified claims of completed human work. Each member must confirm or correct their actual contribution before submission.",
         "Harsimerdeep Singh: primary dataset preparation, preprocessing, custom CNN, final integration and testing; secondary MobileNet/transfer work. Royian Chowdhury: primary MobileNet/transfer learning; secondary dataset preparation, preprocessing and custom CNN. Syed Hussain: primary autoencoder; secondary evaluation/comparison, final integration and testing. Mohammed Badruddin Saad: primary evaluation/comparison; secondary autoencoder. All four members are assigned the report and presentation.",
     ])
     return {"title": TITLE, "authors": AUTHORS, "status": status_line, "draft": draft,
@@ -248,7 +258,7 @@ def latex_escape(text: str) -> str:
 
 
 def write_tex(content: dict, path: Path) -> None:
-    lines = [r"\documentclass[conference]{IEEEtran}", r"\usepackage[T1]{fontenc}", r"\usepackage{booktabs}", r"\usepackage{tabularx}", r"\usepackage{graphicx}", r"\usepackage{url}", r"\usepackage[hidelinks]{hyperref}",
+    lines = [r"\documentclass[conference]{IEEEtran}", r"\usepackage[T1]{fontenc}", r"\usepackage{booktabs}", r"\usepackage{tabularx}", r"\usepackage{graphicx}", r"\usepackage{placeins}", r"\usepackage{url}", r"\usepackage[hidelinks]{hyperref}",
              r"\title{" + latex_escape(content["title"]) + "}",
              r"\author{\IEEEauthorblockN{" + ", ".join(content["authors"][:2]) + r"\\" + ", ".join(content["authors"][2:]) + r"}\IEEEauthorblockA{Centennial College\\COMP 263 Group Project}}",
              r"\begin{document}", r"\maketitle", r"\begin{center}\small\textbf{" + latex_escape(content["status"]) + r"}\end{center}",
@@ -269,7 +279,7 @@ def write_tex(content: dict, path: Path) -> None:
             lines.extend([r"\begin{figure}[ht]\centering",
                           r"\includegraphics[width=\columnwidth]{" + figure["vector"] + "}",
                           r"\caption{" + latex_escape(figure["caption"]) + "}", r"\end{figure}"])
-    lines.append(r"\begin{thebibliography}{6}")
+    lines.extend([r"\FloatBarrier", r"\begin{thebibliography}{6}"])
     for i, (text, url) in enumerate(content["references"], 1):
         lines.append(r"\bibitem{ref" + str(i) + "}" + latex_escape(text) + r" Available: \url{" + url + "}.")
     lines.extend([r"\end{thebibliography}", r"\end{document}"])
@@ -369,11 +379,11 @@ def main():
         for name in filenames:
             path = folder / name
             if path.is_file():
-                sources[str(path.resolve())] = hashlib.sha256(path.read_bytes()).hexdigest()
+                sources[audit_source_key(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
     if figure:
         for key in ("history_source", "training_source"):
             path = Path(figure[key])
-            sources[str(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+            sources[audit_source_key(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
     outputs = [str(output/name) for name in ["analysis_report_preview.pdf", "analysis_report.tex", "analysis_report_content.json"]]
     ieee_pages = compile_ieee(output / "analysis_report.tex", args.tectonic) if args.tectonic else None
     if ieee_pages is not None:

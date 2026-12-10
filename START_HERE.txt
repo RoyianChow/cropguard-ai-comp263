@@ -1,5 +1,9 @@
 CROPGUARD AI - COMP 263, GROUP 2
 
+Use the full COMP263_CropGuardAI_Group2.zip for the course hand-in. GitHub's
+source download contains code and documentation only; it omits the trained
+models, prepared manifest and detailed results required for the complete bundle.
+
 1. Read the report
    docs/report/analysis_report.pdf
    The editable IEEEtran source is beside the PDF. The report's contribution
@@ -10,6 +14,10 @@ CROPGUARD AI - COMP 263, GROUP 2
    docs/presentation_link.txt contains the editable slide link.
    docs/presentation_outline.txt contains the four-speaker rehearsal script.
    Allow at most 10 minutes speaking, followed by 5 minutes for questions.
+   Open the latest linked deck before exporting a PowerPoint copy for class;
+   an already-downloaded PowerPoint file does not receive the latest edits.
+   Rehearse together with a timer and test the exported copy on the presenting
+   computer. The script targets 9:30 plus a 30-second buffer.
 
 3. Run a saved-model demonstration
    Install requirements.txt in a Python environment, then run from this folder:
@@ -30,9 +38,15 @@ CROPGUARD AI - COMP 263, GROUP 2
 5. Review as a group before submitting
    Confirm actual member contributions and the exact presentation slot.
    The final project and peer evaluation are due December 17, 2026,
-   at 11:59 p.m. EST, as verified in Luminate on December 6.
+   at 11:59 p.m. EST, rechecked in Luminate on December 10.
+   Royian confirms the presentation is next week (December 14-20); confirm
+   its exact day and time. Contribution wording is still provisional.
    The project ZIP contains source, README, report and measured evidence.
    Presentation delivery and peer evaluation are separate course tasks.
+   Each student must also complete a survey report about every other group's
+   presentation. See docs/presentation_survey_template.txt; confirm the official
+   format and submission destination rather than assuming Peer Evaluation
+   automatically covers this requirement.
 
 The complete public image dataset is downloaded separately using the README.
 No course submission or group message was sent while preparing this package.

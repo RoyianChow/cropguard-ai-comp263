@@ -11,15 +11,42 @@ import shutil
 import argparse
 import os
 import sysconfig
+import json
+
+
+def validate_runtime(tf, output: Path) -> None:
+    """Reject unexpected versions or a resume on different GPU hardware."""
+    if tf.__version__ != "2.20.0" or tf.keras.__version__ != "3.11.2":
+        raise RuntimeError("This study requires TensorFlow 2.20.0 and Keras 3.11.2")
+    gpus = tf.config.list_physical_devices("GPU")
+    if not gpus:
+        raise RuntimeError("GPU pipeline requires a TensorFlow-registered GPU; refusing silent CPU fallback")
+    saved_environment = output / "environment.json"
+    if saved_environment.is_file():
+        previous = json.loads(saved_environment.read_text(encoding="utf-8"))
+        current = [tf.config.experimental.get_device_details(device) for device in gpus]
+
+        def identity(details):
+            return sorted((item.get("device_name", ""), tuple(item.get("compute_capability", ())))
+                          for item in details)
+
+        if identity(previous.get("gpu_details", [])) != identity(current):
+            raise RuntimeError("GPU hardware differs from the saved training environment. "
+                               "Choose a fresh --output directory, such as results/docker_reproduction.")
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--archive", type=Path)
+    parser.add_argument("--output", type=Path, default=Path("results/full"),
+                        help="Results directory; relative paths are resolved from the project root")
     args = parser.parse_args()
+    root = Path(__file__).resolve().parents[1]
+    output = args.output if args.output.is_absolute() else root / args.output
     if os.environ.get("CROPGUARD_GPU_BOOTSTRAPPED") != "1":
         subprocess.run([sys.executable, "-m", "pip", "install", "matplotlib>=3.8,<4", "Pillow>=10,<14",
-                        "nvidia-cudnn-cu12==9.3.0.75", "nvidia-cublas-cu12==12.5.3.2"], check=True)
+                        "keras==3.11.2", "nvidia-cudnn-cu12==9.3.0.75",
+                        "nvidia-cublas-cu12==12.5.3.2"], check=True)
         # TF2.20's GPU image can contain cuDNN8 although its wheel requires9.
         # The dynamic loader reads this path when a new process starts.
         packages = Path(sysconfig.get_paths()["purelib"])
@@ -32,13 +59,10 @@ def main():
         environment["TF_FORCE_GPU_ALLOW_GROWTH"] = "true"
         os.execve(sys.executable, [sys.executable, str(Path(__file__).resolve()), *sys.argv[1:]], environment)
     import tensorflow as tf
-    if not tf.config.list_physical_devices("GPU"):
-        raise RuntimeError("GPU pipeline requires a TensorFlow-registered GPU; refusing silent CPU fallback")
+    validate_runtime(tf, output)
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from leaf_project.data import rebase_manifest
     from leaf_project.training import ExperimentRunner
-    import json
-    root = Path(__file__).resolve().parents[1]
     if args.archive:
         from organize_kaggle import organize
         from leaf_project.data import prepare_dataset
@@ -58,10 +82,10 @@ def main():
             shutil.copyfile(local_data / name, prepared / name)
         config = json.loads((root / "configs/experiments.json").read_text())
         runner = ExperimentRunner(prepared / "manifest.csv", prepared / "classes.json",
-                                  root / "results/full", config)
+                                  output, config)
         runner.run()
         runner.evaluate()
-        with (root / "results/full/environment-lock.txt").open("w") as handle:
+        with (output / "environment-lock.txt").open("w") as handle:
             subprocess.run([sys.executable, "-m", "pip", "freeze"], stdout=handle, check=True)
         print("All enabled experiments and final evaluation completed.", flush=True)
         return
@@ -84,10 +108,10 @@ def main():
     config = json.loads((root / "configs/experiments.json").read_text())
     runner = ExperimentRunner(root / "data/prepared_gpu/manifest.csv",
                               root / "data/prepared_gpu/classes.json",
-                              root / "results/full", config)
+                              output, config)
     runner.run()
     runner.evaluate()
-    with (root / "results/full/environment-lock.txt").open("w") as handle:
+    with (output / "environment-lock.txt").open("w") as handle:
         subprocess.run([sys.executable, "-m", "pip", "freeze"], stdout=handle, check=True)
     print("All enabled experiments and final evaluation completed.", flush=True)
 

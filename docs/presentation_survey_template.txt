@@ -1,0 +1,22 @@
+OTHER-GROUP PRESENTATION NOTES - PERSONAL WORKSHEET
+
+The project brief requires every student to complete a survey report for every
+other group's presentation, excluding their own. It supplies no official form,
+rating scale, separate due date, or submission destination. Confirm those with
+the instructor. This worksheet is not an official form and is not a completed
+survey. Record only what you actually observe.
+
+Your name:
+Presentation date:
+Group/project title:
+Problem and intended application:
+Dataset and evaluation design:
+Methods/experiments presented:
+Main measured findings:
+Strengths supported by the presentation:
+Limitations or unclear points:
+Question you asked or would ask:
+Constructive feedback:
+
+Repeat for every other group. Keep this separate from any teammate-contribution
+Peer Evaluation until the instructor confirms the intended workflow.

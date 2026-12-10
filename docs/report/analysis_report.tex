@@ -3,13 +3,14 @@
 \usepackage{booktabs}
 \usepackage{tabularx}
 \usepackage{graphicx}
+\usepackage{placeins}
 \usepackage{url}
 \usepackage[hidelinks]{hyperref}
 \title{CropGuard AI: Leaf Disease Classification with Three Deep Learning Approaches}
 \author{\IEEEauthorblockN{Harsimerdeep Singh, Mohammed Badruddin Saad\\Royian Chowdhury, Syed Hussain}\IEEEauthorblockA{Centennial College\\COMP 263 Group Project}}
 \begin{document}
 \maketitle
-\begin{center}\small\textbf{Measured results populated - team contribution review required}\end{center}
+\begin{center}\small\textbf{Measured results - provisional contribution draft}\end{center}
 \begin{abstract}CropGuard AI compares a custom convolutional neural network (CNN), unsupervised convolutional-autoencoder pretraining, and MobileNetV2 transfer learning for 21 leaf-image classes from four crops. The study controls known augmentation families when partitioning the approved Kaggle dataset and uses validation data to select models. The recorded run evaluates five frozen finalists on 3,776 held-out images. The highest observed test macro-F1 is 0.913 for MobileNetV2 transfer. These single-seed, budget-limited measurements do not establish field performance or full model convergence.\end{abstract}
 \section{Introduction}
 The project investigates whether leaf photographs can support recognition of crop/disease categories. Its scope is closed-set image classification for Apple, Grape, Potato and Tomato, including healthy categories. A prediction identifies one of the selected dataset labels; it does not establish a field diagnosis or prescribe treatment.
@@ -40,6 +41,8 @@ D. Training protocol. The recorded configuration uses seed 42, batch size 32, at
 
 Accuracy is the fraction of correct predictions. Macro precision, recall and F1 average the corresponding per-class measures with equal class weight; undefined class ratios are assigned zero. Validation controls selection; the five finalists are frozen before final test evaluation. Full per-class metrics, confusion matrices, histories, prediction files and timing logs are retained under results.
 
+Reported times cover each listed classifier's fit, including validation passes and checkpoint writes; the autoencoder-transfer row also includes unsupervised fit. They exclude data preparation, model construction and weight downloads, post-fit analysis, historical ImageNet pretraining, and the other CNN search runs. They are per-pipeline measured fit costs, not total project or lifetime pretraining costs.
+
 The recorded environment uses Python 3.11.13 and TensorFlow 2.20.0; available device types: CPU, GPU. GPU: NVIDIA GeForce RTX 2070. Timing comparisons apply to this recorded environment.
 
 \section{Results and Analysis}
@@ -58,7 +61,7 @@ The largest off-diagonal confusion counts for MobileNetV2 transfer are Tomato: E
 The largest recorded CNN validation macro-F1 is 0.851, from CNN wide. The full ablation log is retained to show unsuccessful as well as successful changes.
 
 \begin{table}[ht]\centering\footnotesize
-\caption{Held-out test metrics for frozen finalists. P/R/F1 are macro averages; time is total training seconds, including AE pretraining where applicable.}
+\caption{Held-out test metrics for frozen finalists. P/R/F1 are macro averages; time is measured fit seconds, including AE pretraining where applicable. Timing scope is defined in Section III.}
 \begin{tabularx}{\columnwidth}{@{}Xrrrrr@{}}
 \toprule
 Model & Acc. & P & R & F1 & Time(s) \\\midrule
@@ -92,10 +95,11 @@ The evaluation is limited to the selected, sampled Kaggle derivative. Known UUID
 One seed and a short epoch budget do not quantify run-to-run variance, statistical significance or convergence. Unequal frozen/trainable parameter counts and different pretraining costs affect the comparisons. Follow-up work should validate physical-leaf groups, repeat several seeds, allocate longer budgets where learning curves justify them, and test independently acquired field images before drawing deployment conclusions.
 
 \section{Contribution}
-The submitted proposal assigns the following responsibilities. These are assignments, not verified claims that each person completed the work; the team must confirm actual contributions before submission.
+Provisional contribution draft, based on the submitted proposal's role split: the following responsibilities are not verified claims of completed human work. Each member must confirm or correct their actual contribution before submission.
 
 Harsimerdeep Singh: primary dataset preparation, preprocessing, custom CNN, final integration and testing; secondary MobileNet/transfer work. Royian Chowdhury: primary MobileNet/transfer learning; secondary dataset preparation, preprocessing and custom CNN. Syed Hussain: primary autoencoder; secondary evaluation/comparison, final integration and testing. Mohammed Badruddin Saad: primary evaluation/comparison; secondary autoencoder. All four members are assigned the report and presentation.
 
+\FloatBarrier
 \begin{thebibliography}{6}
 \bibitem{ref1}Samir Bhattarai, New Plant Diseases Dataset, Kaggle, version 2, 2018. Available: \url{https://www.kaggle.com/datasets/vipoooool/new-plant-diseases-dataset}.
 \bibitem{ref2}S. P. Mohanty, D. P. Hughes, and M. Salathe, Using Deep Learning for Image-Based Plant Disease Detection, Frontiers in Plant Science, vol. 7, 2016. Available: \url{https://doi.org/10.3389/fpls.2016.01419}.

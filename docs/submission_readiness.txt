@@ -1,0 +1,60 @@
+CROPGUARD AI - FINAL AUDIT, DECEMBER 10, 2026
+
+TECHNICAL AND DOCUMENT CHECKS
+- Python sources, dependency file, CLI, Colab notebook, setup instructions,
+  data preparation and all three requested experiment families are included.
+- Six custom-CNN variants, autoencoder pretraining, both encoder classifiers,
+  and both MobileNet strategies have actual saved training evidence.
+- Five fixed finalists were evaluated on the same 3,776 held-out images.
+- Independent scientific audit: 269 checks passed, covering 11 checkpoint
+  hashes, all 56,720 saved validation/test prediction rows, per-class metrics,
+  confusion matrices, comparison CSVs, selection and timing accounting.
+- IEEEtran report: three pages, under the four-page maximum, with methods,
+  results, complete learning curves, limitations, references and provisional
+  contribution text. Every page was rendered and visually reviewed.
+- Editable presentation: eight slides, four speakers, two discussion questions
+  with answer notes. Planned speaking time is 9:30 with a 30-second buffer.
+- No core training/model code or measured result was changed during this audit.
+- Packaging now checks reviewed-PDF integrity, report evidence after folder
+  relocation, and saved checkpoint integrity. Docker setup pins Keras and
+  supports a separate output directory for a fresh hardware run.
+- All 45 software tests pass (43 full-suite tests plus two added notebook
+  checks); details are saved in results/software_validation.txt.
+
+GROUP ACTIONS STILL REQUIRED
+1. Verify the provisional contribution draft against what each person actually
+   completed. The user requested a temporary draft; it is not verified history.
+2. Confirm the exact presentation day/time. Royian said next week (December
+   14-20), but no exact slot was supplied or found in the eight announcements.
+3. Rehearse together with a timer. Each member must be able to explain their
+   assigned method, shared data split and main limitations.
+4. Export a fresh PowerPoint copy from the latest linked deck if presenting
+   offline. The previously downloaded/open PowerPoint file does not auto-sync
+   with the clarity edits made in the editable deck during this audit.
+5. Every student must complete the brief's survey report on all other groups'
+   presentations. Confirm its format and destination. Do not assume the
+   separate Peer Evaluation calendar item covers that survey requirement.
+
+INTERPRETATION TO BE READY TO EXPLAIN
+Frozen ImageNet MobileNetV2 achieved 91.31% test accuracy and 0.9128 macro-F1.
+Autoencoder pretraining improved its matched random control by 6.59 F1
+percentage points with additional compute. The scratch MobileNet selected
+epoch 1 and stopped after four epochs; it predicted one class for every test
+image. This failed short-budget control is retained, not a converged baseline.
+One seed, source-photo UUID grouping and controlled-background images do not
+establish physical-leaf independence, statistical significance or field use.
+
+CURRENT COURSE CHECK
+Luminate Final Group Project overview and course calendar: December 17, 2026,
+11:59 PM EST. Peer Evaluation overview: same deadline; new attempts and late
+submissions will not be accepted after it. Group 2 lists the supplied four
+members. Checked all eight available COMP263 announcements and the calendar
+due-date entries for December 10-17. No assessment attempt was opened/resumed
+and no work was submitted by this audit.
+
+HAND-IN
+Use the refreshed full COMP263_CropGuardAI_Group2.zip; GitHub contains source
+and documentation but excludes large models, prepared data and detailed runs.
+The final ZIP includes source, README, results, checkpoints, report, slide link,
+rehearsal notes and a file-hash inventory. Verify a submission receipt/status
+after the group uploads it; a saved draft is not a completed submission.

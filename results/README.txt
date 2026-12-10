@@ -16,6 +16,7 @@ matrices and summary/per-class metrics from saved predictions. All 3,776
 test rows and true labels match the prepared manifest for each model.
 All checks passed, with SHA-256 hashes for the 32 audited source files.
 
-software_validation.txt records 34 passing software tests. Those tests use
+software_validation.txt records 45 passing software tests (43 in the full
+suite and two subsequently added notebook checks). Those tests use
 temporary synthetic fixtures; their scores are not research results.
 Use a separate output directory for pilots, changed settings and new seeds.
